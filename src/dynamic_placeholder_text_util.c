@@ -31,16 +31,15 @@ void DynamicPlaceholderTextUtil_SetPlaceholderPtr(u8 idx, const u8 *ptr)
 
 u8 *DynamicPlaceholderTextUtil_ExpandPlaceholders(u8 *dest, const u8 *src)
 {
+    const u8 *start = dest;
     while (*src != EOS)
     {
         u8 placeholderId;
-        u16 prevChar;
         const u8 *expandedString;
 
         if (*src == PLACEHOLDER_BEGIN)
         {
-            prevChar = (*(dest - 2) << 8) | *(dest - 1);
-            gJongCode = GetJongCode(prevChar);
+            gJongCode = GetStringJongCode(start, dest);
             placeholderId = *++src;
             src++;
             expandedString = GetExpandedPlaceholder(placeholderId);

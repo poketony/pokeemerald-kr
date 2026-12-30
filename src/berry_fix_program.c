@@ -13,6 +13,8 @@
 #include "menu.h"
 #include "m4a.h"
 
+#define BERRY_FIX_TEXT_FONT 10
+
 // Static type declarations
 
 typedef struct {
@@ -40,12 +42,12 @@ static const u8 sText_BerryProgramUpdate[] = _("나무열매 문제 수리 프�
 static const u8 sText_RubySapphire[] = _("루비·사파이어");
 static const u8 sText_Emerald[] = _("에메랄드");
 
-static const u8 sText_BerryProgramWillBeUpdatedPressA[] = _("포켓몬스터 루비·사파이어의\n나무열매 문제 수리 프로그램을 시작합니다\n{COLOR RED}{SHADOW LIGHT_RED}A 버튼을 눌러주십시오");
-static const u8 sText_EnsureGBAConnectionMatches[] = _("게임보이 어드밴스가 위와 같이\n연결되었는지 확인해 주십시오\n{COLOR RED}{SHADOW LIGHT_RED}맞다 ▶ A 버튼\n아니다 ▶ 전원을 끄고 다시");
-static const u8 sText_TurnOffPowerHoldingStartSelect[] = _("START 버튼과 SELECT 버튼을 누르면서\n루비·사파이어의 전원을 켜주십시오\n그 후 위와 같은 화면이 나타나는지\n확인해 주십시오");
-static const u8 sText_TransmittingPleaseWait[] = _("전송 중이니 기다려 주십시오\n{COLOR RED}{SHADOW LIGHT_RED}게임보이 어드밴스의 전원을 끄거나\n통신케이블을 뽑지 말아 주십시오");
-static const u8 sText_PleaseFollowInstructionsOnScreen[] = _("포켓몬스터 루비·사파이어 화면의\n설명에 따라 주십시오");
-static const u8 sText_TransmissionFailureTryAgain[] = _("전송에 실패했습니다\n{COLOR RED}{SHADOW LIGHT_RED}다시 한 번 시도해 주십시오");
+static const u8 sText_BerryProgramWillBeUpdatedPressA[] = _("{SHIFT_DOWN 1}{SHIFT_TEXT 8}포켓몬스터 루비·사파이어의\n{SHIFT_DOWN 17}{SHIFT_TEXT 8}나무열매 문제 수리를 시작합니다\n{SHIFT_DOWN 41}{SHIFT_TEXT 8}{COLOR RED}{SHADOW LIGHT_RED}A 버튼을 눌러 주십시오");
+static const u8 sText_EnsureGBAConnectionMatches[] = _("{SHIFT_DOWN 1}{SHIFT_TEXT 2}게임보이 어드밴스가 그림처럼\n{SHIFT_DOWN 17}{SHIFT_TEXT 2}연결되어 있는지 확인해 주십시오\n{SHIFT_DOWN 33}{SHIFT_TEXT 10}{COLOR RED}{SHADOW LIGHT_RED}맞다{SHIFT_TEXT 54}▶ A 버튼\n{SHIFT_DOWN 49}{SHIFT_TEXT 11}아니다{SHIFT_TEXT 54}▶ 전원을 끄고 다시 시도");
+static const u8 sText_TurnOffPowerHoldingStartSelect[] = _("{SHIFT_DOWN 1}{SHIFT_TEXT 0}START 버튼과 SELECT 버튼을 누르면서\n{SHIFT_DOWN 17}{SHIFT_TEXT 0}루비·사파이어의 전원을 켜 주십시오\n{SHIFT_DOWN 33}{SHIFT_TEXT 0}그 후 위와 같은 화면이 나타나는지\n{SHIFT_DOWN 49}{SHIFT_TEXT 1}확인해 주십시오");
+static const u8 sText_TransmittingPleaseWait[] = _("{SHIFT_DOWN 1}{SHIFT_TEXT 2}통신 중입니다\n{SHIFT_DOWN 17}{SHIFT_TEXT 3}잠시 기다려 주십시오\n{SHIFT_DOWN 49}{SHIFT_TEXT 10}{COLOR RED}{SHADOW LIGHT_RED}케이블을 뽑거나 꽂지 마십시오");
+static const u8 sText_PleaseFollowInstructionsOnScreen[] = _("{SHIFT_DOWN 1}{SHIFT_TEXT 0}루비·사파이어의 화면에\n{SHIFT_DOWN 18}{SHIFT_TEXT 2}따라 주십시오");
+static const u8 sText_TransmissionFailureTryAgain[] = _("{SHIFT_DOWN 9}{SHIFT_TEXT 10}통신에 실패했습니다\n{SHIFT_DOWN 41}{SHIFT_TEXT 11}{COLOR RED}{SHADOW LIGHT_RED}다시 한번 시도해 주십시오");
 
 static const struct BgTemplate sBerryFixBgTemplates[] = {
     {
@@ -71,9 +73,9 @@ static const struct BgTemplate sBerryFixBgTemplates[] = {
 static const struct WindowTemplate sBerryFixWindowTemplates[] = {
     {
         .bg = 0, 
-        .tilemapLeft = 2,  
+        .tilemapLeft = 3,
         .tilemapTop = 4, 
-        .width = 26, 
+        .width = 24,
         .height = 2, 
         .paletteNum = 15, 
         .baseBlock = 1
@@ -111,8 +113,8 @@ static const struct WindowTemplate sBerryFixWindowTemplates[] = {
 static const u16 sUnknown_08618138[] = {
     0x7fff, 0x7fff, 0x318c, 0x675a,
     0x043c, 0x3aff, 0x0664, 0x4bd2,
-    0x6546, 0x7b14, 0x7fff, 0x318c,
-    0x675a, 0, 0, 0
+    0x6546, 0x7b14, 0x7fff, 0x1084,
+    0x56b5, 0x1084, 0, 0
 };
 
 static const u8 sBerryProgramTextColors[] = {TEXT_DYNAMIC_COLOR_1, TEXT_DYNAMIC_COLOR_2, TEXT_DYNAMIC_COLOR_3};
@@ -282,19 +284,19 @@ static void berry_fix_gpu_set(void)
 
     width = GetStringWidth(0, sText_Emerald, 0);
     left = (0x78 - width) / 2;
-    AddTextPrinterParameterized3(2, 0, left, 3, sGameTitleTextColors, TEXT_SPEED_FF, sText_Emerald);
+    AddTextPrinterParameterized3(2, 0, left, 4, sGameTitleTextColors, TEXT_SPEED_FF, sText_Emerald);
 
     width = GetStringWidth(0, sText_RubySapphire, 0);
-    left = (0x78 - width) / 2 + 0x78;
-    AddTextPrinterParameterized3(2, 0, left, 3, sGameTitleTextColors, TEXT_SPEED_FF, sText_RubySapphire);
+    left = (0x78 - width + 1) / 2 + 0x78;
+    AddTextPrinterParameterized3(2, 0, left, 4, sGameTitleTextColors, TEXT_SPEED_FF, sText_RubySapphire);
 
     width = GetStringWidth(0, sText_RubySapphire, 0);
-    left = (0x70 - width) / 2;
+    left = (0x68 - width) / 2;
     AddTextPrinterParameterized3(3, 0, left, 0, sGameTitleTextColors, TEXT_SPEED_FF, sText_RubySapphire);
 
-    width = GetStringWidth(1, sText_BerryProgramUpdate, 0);
-    left = (0xD0 - width) / 2;
-    AddTextPrinterParameterized3(0, 1, left, 2, sBerryProgramTextColors, TEXT_SPEED_FF, sText_BerryProgramUpdate);
+    width = GetStringWidth(BERRY_FIX_TEXT_FONT, sText_BerryProgramUpdate, 0);
+    left = (0xC0 - width) / 2;
+    AddTextPrinterParameterized3(0, BERRY_FIX_TEXT_FONT, left, 1, sBerryProgramTextColors, TEXT_SPEED_FF, sText_BerryProgramUpdate);
 
     CopyWindowToVram(2, 2);
     CopyWindowToVram(3, 2);
@@ -324,7 +326,7 @@ static void berry_fix_text_print(int scene)
 {
     FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 32, 32);
     FillWindowPixelBuffer(1, PIXEL_FILL(0xA));
-    AddTextPrinterParameterized3(1, 1, 0, 0, sBerryProgramTextColors, -1, sBerryProgramTexts[scene]);
+    AddTextPrinterParameterized3(1, BERRY_FIX_TEXT_FONT, 0, 0, sBerryProgramTextColors, -1, sBerryProgramTexts[scene]);
     PutWindowTilemap(1);
     CopyWindowToVram(1, 2);
     switch (scene)

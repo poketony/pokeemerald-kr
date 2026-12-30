@@ -337,18 +337,17 @@ u8 *ConvertIntToHexStringN(u8 *dest, s32 value, enum StringConvertMode mode, u8 
 
 u8 *StringExpandPlaceholders(u8 *dest, const u8 *src)
 {
+    const u8 *start = dest;
     for (;;)
     {
         u8 c = *src++;
         u8 placeholderId;
-        u16 prevChar;
         const u8 *expandedString;
 
         switch (c)
         {
         case PLACEHOLDER_BEGIN:
-            prevChar = (*(dest - 2) << 8) | *(dest - 1);
-            gJongCode = GetJongCode(prevChar);
+            gJongCode = GetStringJongCode(start, dest);
             placeholderId = *src++;
             expandedString = GetExpandedPlaceholder(placeholderId);
             dest = StringExpandPlaceholders(dest, expandedString);
